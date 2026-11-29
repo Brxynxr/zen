@@ -45,7 +45,9 @@ Help turn ideas into fully formed designs and specs through critical, collaborat
 
 ## Phase 3: Bite-Sized Implementation Plan
 
-Convert the agreed design into an actionable, bite-sized task plan saved to `docs/plans/YYYY-MM-DD-<feature-name>.md`.
+Convert the agreed design into an actionable, bite-sized task plan:
+- **In Antigravity:** Present the executable plan as an **Artifact** (`RequestFeedback: true`) so the Lead Engineer can approve it with one click (`Proceed`).
+- **In Repo (optional / multi-session):** Also save a copy to `docs/plans/YYYY-MM-DD-<feature-name>.md`.
 
 ### Plan Guidelines:
 - **Right-Sizing:** Each task is an atomic step with its own test cycle (2-5 minutes of work).
@@ -55,7 +57,7 @@ Convert the agreed design into an actionable, bite-sized task plan saved to `doc
   2. The command to run the test and verify it fails.
   3. The minimal implementation code.
   4. The command to verify the test passes.
-  5. The git commit message.
+  5. The proposed git commit message (wait for Lead Engineer approval before committing).
 
 ### Standard Plan Header:
 ```markdown
@@ -69,7 +71,7 @@ Convert the agreed design into an actionable, bite-sized task plan saved to `doc
 - [ ] Task 1: [Component/Module]
   - Path: `src/path/to/file.ts`
   - Test: `tests/path/to/test.ts`
-  - Action: Write failing test, implement, verify pass, commit.
+  - Action: Write failing test, implement, verify pass, propose commit.
 ```
 
 ---

@@ -1,6 +1,8 @@
 {
   "name": "zen",
-  "description": "Master Engineering Orchestrator: 1 orchestrator + 20 curated domain skills across 5 domains, 5 local MCP servers (including Docker), and agile engineering discipline.",
-  "version": "2.1.0",
-  "author": "Breyner Manga"
+  "description": "Zen 3.0 — Master Engineering Orchestrator, Native Hooks, Rules & 21 Skills (1 Orchestrator + 20 Domain Skills) for Antigravity.",
+  "version": "3.0.0",
+  "author": {
+    "name": "Breyner Manga"
+  }
 }

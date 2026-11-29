@@ -38,7 +38,8 @@ Report with branch state:
 
 **If `GIT_DIR == GIT_COMMON` (or in a submodule):** You are in a normal repo checkout.
 
-Has the user already indicated their worktree preference in your instructions? If not, ask for consent before creating a worktree:
+- If delegating isolated work to subagents, proceed directly to **Step 1a** (`invoke_subagent` with `Workspace: "share"` or `"branch"`) — no manual worktree consent is needed.
+- Only if you need a manual git worktree for the **main** session itself (Step 1b) and the user has not already indicated their preference, ask for consent first:
 
 > "Would you like me to set up an isolated worktree? It protects your current branch from changes."
 
@@ -48,13 +49,11 @@ Honor any existing declared preference without asking. If the user declines cons
 
 **You have two mechanisms. Try them in this order.**
 
-### 1a. Native Worktree Tools (preferred)
+### 1a. Native Subagent Isolation (preferred)
 
-The user has asked for an isolated workspace (Step 0 consent). Do you already have a way to create a worktree? It might be a tool with a name like `EnterWorktree`, `WorktreeCreate`, a `/worktree` command, or a `--worktree` flag. If you do, use it and skip to Step 2.
+When delegating isolated work to subagents in Antigravity, pass `Workspace: "share"` (lightweight shared-repo working copy) or `Workspace: "branch"` (full isolated clone) directly in `invoke_subagent`. Native isolation handles directory placement and cleanup automatically.
 
-Native tools handle directory placement, branch creation, and cleanup automatically. Using `git worktree add` when you have a native tool creates phantom state your harness can't see or manage.
-
-Only proceed to Step 1b if you have no native worktree tool available.
+Only proceed to Step 1b if you need an isolated git worktree for the **main** session itself.
 
 ### 1b. Git Worktree Fallback
 
@@ -161,7 +160,7 @@ Ready to implement <feature-name>
 | Excuse | Reality |
 |--------|---------|
 | "I'm obviously not in a worktree — no need to check" | Run Step 0. Harness-created isolation and submodules both fool eyeballing; the detection commands settle it. |
-| "`git worktree add` is quicker than hunting for a native tool" | A native tool (e.g. `EnterWorktree`) owns placement, branching, and cleanup. Bypassing it is the #1 mistake — it creates phantom state your harness can't see or manage. |
+| "`git worktree add` is quicker than hunting for a native tool" | Native isolation (`invoke_subagent` with `Workspace: "share"` or `"branch"`) owns placement, branching, and cleanup. Bypassing it is the #1 mistake — it creates phantom state your harness can't see or manage. |
 | "The worktree directory is surely ignored already" | Run `git check-ignore`. An unignored worktree directory commits the whole tree into the repo. |
 | "Any directory name works" | Explicit instructions beat an existing project-local directory, which beats the `.worktrees/` default. |
 | "The workspace is fresh — baseline tests can wait" | A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is your human partner's call. |

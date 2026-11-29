@@ -22,28 +22,42 @@ fi
 SOURCE_SKILLS_DIR="${INSTALL_DIR}/skills"
 TARGET_DIRS=(
     "${HOME}/.agents/skills"
-    "${HOME}/.gemini/config/skills"
     "${HOME}/.claude/skills"
 )
+LEGACY_AGY_SKILLS_DIR="${HOME}/.gemini/config/skills"
+AGY_PLUGIN_DIR="${HOME}/.gemini/config/plugins/zen"
+
+cleanup_zen_skill_links() {
+    local dir="$1"
+    if [ -d "${dir}" ]; then
+        for skill_path in "${SOURCE_SKILLS_DIR}"/*; do
+            local skill_name link_file target_link
+            skill_name="$(basename "${skill_path}")"
+            link_file="${dir}/${skill_name}"
+            if [ -L "${link_file}" ]; then
+                target_link="$(readlink "${link_file}" || true)"
+                if [ "${dir}" != "${LEGACY_AGY_SKILLS_DIR}" ] || [[ "${target_link}" == "${SOURCE_SKILLS_DIR}/"* ]] || [[ "${target_link}" == *"/.agents-zen/skills/"* ]]; then
+                    rm -f "${link_file}"
+                    echo "   🗑️  Eliminado enlace: ${link_file}"
+                fi
+            fi
+        done
+    fi
+}
 
 # ------------------------------------------------------------------------------
 # Mode: Uninstall
 # ------------------------------------------------------------------------------
 if [ "${1:-}" = "--uninstall" ] || [ "${1:-}" = "-u" ]; then
-    echo "🧹 Desinstalando skills de Zen..."
-    for target in "${TARGET_DIRS[@]}"; do
-        if [ -d "${target}" ]; then
-            for skill_path in "${SOURCE_SKILLS_DIR}"/*; do
-                skill_name="$(basename "${skill_path}")"
-                link_file="${target}/${skill_name}"
-                if [ -L "${link_file}" ]; then
-                    rm -f "${link_file}"
-                    echo "   🗑️  Eliminado enlace: ${link_file}"
-                fi
-            done
-        fi
+    echo "🧹 Desinstalando Zen (skills y plugin de Antigravity)..."
+    for target in "${TARGET_DIRS[@]}" "${LEGACY_AGY_SKILLS_DIR}"; do
+        cleanup_zen_skill_links "${target}"
     done
-    echo "✅ Desinstalación de enlaces completada."
+    if [ -d "${AGY_PLUGIN_DIR}" ] || [ -L "${AGY_PLUGIN_DIR}" ]; then
+        rm -rf "${AGY_PLUGIN_DIR}"
+        echo "   🗑️  Eliminado plugin nativo Antigravity: ${AGY_PLUGIN_DIR}"
+    fi
+    echo "✅ Desinstalación completada."
     exit 0
 fi
 
@@ -51,9 +65,9 @@ fi
 # Dependency Verification
 # ------------------------------------------------------------------------------
 echo "🔍 Verificando dependencias del sistema..."
-for cmd in git node npx; do
+for cmd in git node npx python3; do
     if ! command -v "${cmd}" >/dev/null 2>&1; then
-        echo "   ⚠️  Advertencia: '${cmd}' no se encuentra en el PATH. Algunas skills o servidores MCP pueden no operar."
+        echo "   ⚠️  Advertencia: '${cmd}' no se encuentra en el PATH. Algunas skills, hooks (hooks.json) o servidores MCP pueden no operar."
     fi
 done
 
@@ -78,7 +92,7 @@ fi
 # 1. Enlace de Skills hacia plataformas soportadas
 # ------------------------------------------------------------------------------
 echo ""
-echo "🔗 Vinculando skills a plataformas soportadas (Antigravity, OpenCode, Claude Code)..."
+echo "🔗 Vinculando skills a plataformas soportadas (OpenCode, Claude Code, universal .agents)..."
 
 SKILL_COUNT=0
 for skill_path in "${SOURCE_SKILLS_DIR}"/*; do
@@ -97,6 +111,20 @@ for target in "${TARGET_DIRS[@]}"; do
     done
     echo "   ✅ [${SKILL_COUNT} skills] vinculadas en -> ${target}"
 done
+
+# ------------------------------------------------------------------------------
+# 1b. Instalación como Plugin Nativo de Antigravity (hooks, rules, skills)
+# ------------------------------------------------------------------------------
+# Limpiar enlaces duplicados de Zen en ~/.gemini/config/skills/ sin tocar otras skills
+cleanup_zen_skill_links "${LEGACY_AGY_SKILLS_DIR}"
+
+mkdir -p "${AGY_PLUGIN_DIR}"
+for item in plugin.json hooks.json hooks rules skills; do
+    if [ -e "${INSTALL_DIR}/${item}" ]; then
+        ln -sfn "${INSTALL_DIR}/${item}" "${AGY_PLUGIN_DIR}/${item}"
+    fi
+done
+echo "   ✅ [Plugin Nativo Antigravity] instalado en -> ${AGY_PLUGIN_DIR}"
 
 # ------------------------------------------------------------------------------
 # 2. Configuración MCP No Destructiva (Merge JSON con servidores locales)
@@ -126,7 +154,7 @@ with open(source_path, 'r', encoding='utf-8') as sf:
     source_data = json.load(sf)
 
 existing_data = {"mcpServers": {}}
-if os.path.exists(target_path) and not os.path.islink(target_path):
+if os.path.exists(target_path):
     try:
         with open(target_path, 'r', encoding='utf-8') as tf:
             existing_data = json.load(tf)
@@ -160,7 +188,7 @@ with open(source_path, 'r', encoding='utf-8') as sf:
     source_data = json.load(sf)
 
 existing_data = {"$schema": "https://opencode.ai/config.json"}
-if os.path.exists(target_path) and not os.path.islink(target_path):
+if os.path.exists(target_path):
     try:
         with open(target_path, 'r', encoding='utf-8') as tf:
             existing_data = json.load(tf)

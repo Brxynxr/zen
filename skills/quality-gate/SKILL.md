@@ -29,6 +29,9 @@ Run this pipeline before proposing any commit, opening a PR, or presenting a tas
 - If any test fails, STOP immediately and resolve the root cause using `systematic-debugging`.
 
 ### Step 2: Code & Security Audit
+- Run the automated diff hygiene check if inside a git repo:
+  `bash ./scripts/diff-hygiene.sh` (from this skill's directory)
+- **Builder + Verifier Rule:** For multi-file or security-sensitive changes, dispatch an independent read-only subagent (`research` or reviewer) to audit the diff instead of relying only on self-review.
 - Review modified files for:
   - **Edge Cases & Regressions:** Null/undefined checks, unhandled promise rejections, off-by-one errors.
   - **Security (OWASP):** Injection risks, hardcoded secrets, unsafe deserialization, missing auth checks.

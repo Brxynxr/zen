@@ -6,12 +6,15 @@ license: Complete terms in LICENSE.txt
 
 # Web Application Testing
 
-To test local web applications, write native Python Playwright scripts.
+## Preferred Routes in Antigravity
+1. **Interactive / Visual UI verification:** Delegate to the built-in **`browser`** subagent (`Model: "flash"`), which operates a live webview browser, inspects rendered UI, clicks through flows, and captures screenshots.
+2. **Automated E2E / Accessibility Tree inspection:** Use the connected **`playwright` MCP** tools (`browser_navigate`, `browser_snapshot`, `browser_click`, `browser_console_messages`).
+3. **Headless Python batch / CI scripts (fallback):** Write native Python Playwright scripts using `scripts/with_server.py` as described below.
 
 **Helper Scripts Available**:
 - `scripts/with_server.py` - Manages server lifecycle (supports multiple servers)
 
-**Always run scripts with `--help` first** to see usage. DO NOT read the source until you try running the script first and find that a customized solution is abslutely necessary. These scripts can be very large and thus pollute your context window. They exist to be called directly as black-box scripts rather than ingested into your context window.
+**Always run scripts with `--help` first** to see usage. DO NOT read the source until you try running the script first and find that a customized solution is absolutely necessary. These scripts can be very large and thus pollute your context window. They exist to be called directly as black-box scripts rather than ingested into your context window.
 
 ## Decision Tree: Choosing Your Approach
 
